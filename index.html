@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nudge — AI Day Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #bcfd49;
+    --black: #0a0a0a;
+    --surface: #111111;
+    --border: #1e1e1e;
+    --text: #f0f0f0;
+    --muted: #888888;
+    --dim: #444444;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--text); font-family: "Inter", sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .glow { text-shadow: 0 0 40px rgba(188,253,73,0.35), 0 0 80px rgba(188,253,73,0.15); }
+  .glow-sm { text-shadow: 0 0 20px rgba(188,253,73,0.3); }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 18px 48px; display: flex; align-items: center; justify-content: space-between; background: rgba(10,10,10,0.88); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--border); }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo-img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+  .nav-wordmark { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+  .nav-wordmark span { color: var(--green); }
+  .nav-cta { background: var(--green); color: var(--black); border: none; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 700; font-family: "Inter", sans-serif; cursor: pointer; text-decoration: none; transition: opacity 0.15s; }
+  .nav-cta:hover { opacity: 0.88; }
+
+  section { padding: 100px 48px; max-width: 1100px; margin: 0 auto; }
+
+  /* HERO */
+  .hero { padding-top: 160px; padding-bottom: 60px; text-align: center; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(188,253,73,0.08); border: 0.5px solid rgba(188,253,73,0.25); border-radius: 50px; padding: 6px 14px; font-size: 12px; font-weight: 600; color: var(--green); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 28px; }
+  .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+  .hero-headline { font-size: clamp(42px, 6vw, 76px); font-weight: 900; letter-spacing: -0.04em; line-height: 1.0; color: var(--text); margin-bottom: 24px; }
+  .hero-headline em { color: var(--green); font-style: normal; }
+  .hero-sub { font-size: 18px; color: var(--muted); max-width: 520px; margin: 0 auto 40px; line-height: 1.65; }
+
+  /* HERO CTA — single button, no email input */
+  .hero-cta-btn {
+    display: inline-block;
+    background: var(--green);
+    color: var(--black);
+    border: none;
+    border-radius: 12px;
+    padding: 16px 36px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.15s;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  .hero-cta-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .hero-note { font-size: 12px; color: var(--dim); margin-bottom: 20px; }
+  .hero-social-proof { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .avatars { display: flex; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--black); margin-left: -8px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: var(--black); }
+  .avatar:first-child { margin-left: 0; }
+
+  /* MOCKUP */
+  .mockup-section { padding-top: 20px; padding-bottom: 100px; display: flex; justify-content: center; }
+  .phone-frame { width: 280px; background: var(--black); border-radius: 40px; border: 1px solid #2a2a2a; overflow: hidden; position: relative; box-shadow: 0 0 0 8px #111, 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(188,253,73,0.05); }
+  .phone-notch { width: 80px; height: 22px; background: var(--black); border-radius: 0 0 14px 14px; margin: 0 auto; }
+  .p-header { padding: 10px 18px 8px; display: flex; align-items: center; justify-content: space-between; }
+  .p-greeting { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .p-sub { font-size: 10px; color: var(--dim); margin-top: 1px; }
+  .p-score { background: var(--green); color: var(--black); border-radius: 50px; padding: 5px 9px; font-size: 13px; font-weight: 800; text-align: center; line-height: 1.1; }
+  .p-score-label { font-size: 7px; font-weight: 600; opacity: 0.7; letter-spacing: 0.05em; }
+  .date-strip { display: flex; gap: 5px; padding: 2px 18px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .date-strip::-webkit-scrollbar { display: none; }
+  .d-pill { flex-shrink: 0; scroll-snap-align: center; padding: 4px 9px; border-radius: 50px; font-size: 10px; font-weight: 600; color: var(--dim); border: 0.5px solid var(--border); }
+  .d-pill.today { background: var(--green); color: var(--black); border-color: var(--green); }
+  .p-timeline { padding-bottom: 72px; }
+  .t-slot { display: flex; flex-direction: column; }
+  .t-row { display: flex; align-items: flex-start; padding: 0 18px; min-height: 32px; }
+  .t-time { font-size: 9px; color: var(--dim); width: 32px; flex-shrink: 0; padding-top: 9px; }
+  .t-area { flex: 1; margin-left: 6px; padding: 3px 0 5px; }
+  .t-line { margin: 0 18px 0 50px; height: 0.5px; background: #1a1a1a; }
+  .t-card { background: var(--green); border-radius: 10px; padding: 8px 10px; }
+  .t-card.muted { background: var(--surface); border: 0.5px solid var(--border); }
+  .t-card.done { background: var(--surface); border: 0.5px solid var(--border); opacity: 0.45; }
+  .t-name { font-size: 11px; font-weight: 700; color: var(--black); }
+  .t-name.light { color: var(--text); }
+  .t-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .t-dur { font-size: 9px; color: rgb(0,0,0); }
+  .t-dur.light { color: var(--dim); }
+  .t-goal { font-size: 9px; font-weight: 600; background: rgba(10,10,10,0.12); color: var(--black); padding: 1px 6px; border-radius: 50px; }
+  .t-goal.light { background: rgba(255,255,255,0.06); color: var(--dim); }
+  .now-line { display: flex; align-items: center; padding: 0 18px 0 50px; gap: 5px; margin: 2px 0; }
+  .now-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .now-hr { flex: 1; height: 1px; background: rgba(188,253,73,0.35); }
+  .now-txt { font-size: 8px; color: var(--green); font-weight: 700; }
+  .p-nav { position: absolute; bottom: 0; left: 0; right: 0; background: var(--black); border-top: 0.5px solid #1a1a1a; padding: 8px 0 18px; display: flex; justify-content: space-around; align-items: center; }
+  .p-nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; color: #333; font-weight: 600; }
+  .p-nav-item i { font-size: 16px; color: #333; }
+  .p-mic { width: 44px; height: 44px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin-top: -18px; border: 3px solid var(--black); }
+  .p-mic i { font-size: 20px; color: var(--black); }
+
+  /* PROBLEM */
+  .problem { text-align: center; padding-top: 80px; padding-bottom: 80px; border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+  .problem-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 20px; }
+  .problem-quote { font-size: clamp(22px, 3vw, 34px); font-weight: 700; letter-spacing: -0.02em; color: var(--muted); max-width: 640px; margin: 0 auto; line-height: 1.3; }
+  .problem-quote strong { color: var(--text); }
+
+  /* HOW IT WORKS + FEATURES */
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 12px; }
+  .section-headline { font-size: clamp(28px, 3.5vw, 44px); font-weight: 800; letter-spacing: -0.03em; color: var(--text); margin-bottom: 48px; max-width: 480px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 0.5px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .step { background: var(--surface); padding: 36px 32px; }
+  .step-num { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 0.08em; margin-bottom: 20px; }
+  .step-icon { width: 44px; height: 44px; background: rgba(188,253,73,0.08); border: 0.5px solid rgba(188,253,73,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 22px; color: var(--green); }
+  .step-title { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; margin-bottom: 10px; }
+  .step-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .feat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .feat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 28px; transition: border-color 0.2s; }
+  .feat-card:hover { border-color: rgba(188,253,73,0.3); }
+  .feat-card-icon { width: 40px; height: 40px; background: rgba(188,253,73,0.08); border: 0.5px solid rgba(188,253,73,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--green); margin-bottom: 18px; }
+  .feat-card-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+  .feat-card-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .feat-card.wide { grid-column: span 2; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 0.5px solid var(--border); padding-top: 80px; }
+  .stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 14px; padding: 28px; text-align: center; }
+  .stat-num { font-size: 44px; font-weight: 900; color: var(--green); letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px; }
+  .stat-desc { font-size: 14px; color: var(--muted); }
+
+  /* WAITLIST */
+  .waitlist { text-align: center; padding-top: 100px; padding-bottom: 120px; }
+  .waitlist-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 20px; }
+  .waitlist-headline { font-size: clamp(36px, 5vw, 64px); font-weight: 900; letter-spacing: -0.04em; color: var(--text); margin-bottom: 16px; line-height: 1.05; }
+  .waitlist-headline em { color: var(--green); font-style: normal; }
+  .waitlist-sub { font-size: 17px; color: var(--muted); max-width: 440px; margin: 0 auto 20px; line-height: 1.65; }
+
+  /* TALLY EMBED WRAPPER */
+  .tally-wrap {
+  max-width: 560px;
+  margin: 0 auto 0;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+  .waitlist-perks { display: flex; align-items: center; justify-content: center; gap: 24px; margin-top: 40px; flex-wrap: wrap; }
+  .perk { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+  .perk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  footer { border-top: 0.5px solid var(--border); padding: 28px 48px; display: flex; align-items: center; justify-content: space-between; max-width: 1100px; margin: 0 auto; }
+  .footer-wordmark { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .footer-wordmark span { color: var(--green); }
+  .footer-copy { font-size: 13px; color: var(--dim); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    section { padding: 60px 20px; }
+    .steps { grid-template-columns: 1fr; }
+    .feat-grid { grid-template-columns: 1fr; }
+    .feat-card.wide { grid-column: span 1; }
+    .stats { grid-template-columns: 1fr; }
+    .tally-wrap { margin: 0 4px; }
+    footer { flex-direction: column; gap: 10px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <img src="nudgeLogo.png" alt="Nudge logo" class="nav-logo-img">
+    <span class="nav-wordmark">nudge<span>.</span></span>
+  </a>
+  <a href="#waitlist" class="nav-cta">Join waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="hero-badge-dot"></div>Now accepting early access</div>
+  <h1 class="hero-headline glow">Your entire day,<br>planned in <em>30 seconds.</em></h1>
+  <p class="hero-sub">Speak your tasks every morning. Nudge's AI schedules them around your life automatically — no setup, no friction, no excuses.</p>
+  <a href="#waitlist" class="hero-cta-btn">Get early access →</a>
+  <p class="hero-note">Free to join. No credit card required.</p>
+  <div class="hero-social-proof">
+    <div class="avatars">
+      <div class="avatar" style="background:#bcfd49;">AK</div>
+      <div class="avatar" style="background:#a8e63a;">SR</div>
+      <div class="avatar" style="background:#94cc30;">MJ</div>
+      <div class="avatar" style="background:#80b326;">TP</div>
+    </div>
+    <span>Join 240+ people already on the waitlist</span>
+  </div>
+</section>
+
+<!-- MOCKUP -->
+<div class="mockup-section">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="p-header">
+      <div>
+        <div class="p-greeting">Good morning, Alex</div>
+        <div class="p-sub">Sunday, 15 Jun · 3 tasks left</div>
+      </div>
+      <div class="p-score"><div>84</div><div class="p-score-label">SCORE</div></div>
+    </div>
+    <div class="date-strip" id="dateStrip">
+      <div class="d-pill">13 Thu</div>
+      <div class="d-pill">14 Sat</div>
+      <div class="d-pill today" id="todayPill">15 Sun</div>
+      <div class="d-pill">16 Mon</div>
+      <div class="d-pill">17 Tue</div>
+    </div>
+    <div class="p-timeline">
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">7 am</div><div class="t-area"><div class="t-card done"><div class="t-name light">Morning run</div><div class="t-meta"><div class="t-dur light">45 min</div><div class="t-goal light">Fitness</div></div></div></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">8 am</div><div class="t-area"></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="now-line"><div class="now-dot"></div><div class="now-hr"></div><div class="now-txt">NOW</div></div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">9 am</div><div class="t-area"><div class="t-card"><div class="t-name">CS Class — Data Structures</div><div class="t-meta"><div class="t-dur">1 hr 30 min</div><div class="t-goal">Academics</div></div></div></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">10 am</div><div class="t-area"></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">11 am</div><div class="t-area"><div class="t-card muted"><div class="t-name light">Make landing page</div><div class="t-meta"><div class="t-dur light">1 hr</div><div class="t-goal light">Nudge app</div></div></div></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">12 pm</div><div class="t-area"></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">1 pm</div><div class="t-area"></div></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-slot">
+        <div class="t-row"><div class="t-time">2 pm</div><div class="t-area"></div></div>
+        <div class="t-line"></div>
+      </div>
+    </div>
+    <div class="p-nav">
+      <div class="p-nav-item"><i class="ti ti-edit"></i>Edit</div>
+      <div class="p-nav-item"><i class="ti ti-target"></i>Goals</div>
+      <div class="p-mic"><i class="ti ti-microphone"></i></div>
+      <div class="p-nav-item"><i class="ti ti-chart-bar"></i>Progress</div>
+      <div class="p-nav-item"><i class="ti ti-user"></i>Profile</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div style="max-width:1100px;margin:0 auto;">
+  <section class="problem" style="padding-left:0;padding-right:0;">
+    <div class="problem-label">The problem</div>
+    <p class="problem-quote"><strong>Planning your day shouldn't take longer than living it.</strong> Every planner app demands setup, configuration, and effort — before you've even started your day.</p>
+  </section>
+</div>
+
+<!-- HOW IT WORKS -->
+<section style="padding-top:80px;">
+  <div class="section-label">How it works</div>
+  <h2 class="section-headline">Three steps. Zero friction.</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon"><i class="ti ti-microphone"></i></div>
+      <div class="step-title">Speak your day</div>
+      <p class="step-desc">Every morning, just say what's on your plate. Messy, casual, incomplete — Nudge understands it all and pulls out every task automatically.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon"><i class="ti ti-brain"></i></div>
+      <div class="step-title">AI builds your schedule</div>
+      <p class="step-desc">Nudge places your tasks in the right slots based on your routine, energy levels, and priorities. High-focus work lands in your peak hours. Always.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon"><i class="ti ti-chart-line"></i></div>
+      <div class="step-title">Track and improve</div>
+      <p class="step-desc">Check in after each task. At the end of every week, get a productivity score and a breakdown of exactly where your time went — and where it didn't.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-label">Features</div>
+  <h2 class="section-headline">Built different. For real.</h2>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-card-icon"><i class="ti ti-microphone"></i></div>
+      <div class="feat-card-title">Voice logging that actually works</div>
+      <p class="feat-card-desc">Say "gym at 6, CS class at 9, finish the landing page" and Nudge extracts, categorises, and schedules every single task — no editing required.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-icon"><i class="ti ti-target"></i></div>
+      <div class="feat-card-title">Goals as buckets</div>
+      <p class="feat-card-desc">Every task belongs to a Goal. Watch your progress on "Build the app" or "Ace the semester" update in real time as you complete tasks throughout the week.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-icon"><i class="ti ti-refresh"></i></div>
+      <div class="feat-card-title">Smart rescheduling</div>
+      <p class="feat-card-desc">Missed a task? Nudge automatically pushes it forward and rebuilds your day — without you having to lift a finger or touch a calendar.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-card-icon"><i class="ti ti-trending-up"></i></div>
+      <div class="feat-card-title">Weekly productivity score</div>
+      <p class="feat-card-desc">Every Sunday, get a shareable breakdown of your week — tasks completed, streaks hit, goals progressed. The kind of recap you'll actually want to post.</p>
+    </div>
+    <div class="feat-card wide">
+      <div class="feat-card-icon"><i class="ti ti-bolt"></i></div>
+      <div class="feat-card-title">Works from day one, no setup</div>
+      <p class="feat-card-desc">No importing calendars. No onboarding checklists. No 45-minute setup flows. Tell Nudge when you sleep and when you work — done in 2 minutes. Then just use it.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num glow-sm">30s</div>
+      <p class="stat-desc">Average time to log your entire day by voice</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num glow-sm">41%</div>
+      <p class="stat-desc">Of people abandon productivity apps within the first week due to setup complexity</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num glow-sm">$0</div>
+      <p class="stat-desc">Cost to get in early and shape what Nudge becomes</p>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST — tally embed -->
+<section class="waitlist" id="waitlist">
+  <div class="waitlist-eyebrow">Early access</div>
+  <h2 class="waitlist-headline glow">Stop planning to plan.<br><em>Start today.</em></h2>
+  <p class="waitlist-sub">Join the waitlist and be first when Nudge launches. Early members get free access and a direct line to shape the product.</p>
+
+  <div class="tally-wrap">
+    <iframe data-tally-src="https://tally.so/embed/Ekagjo?hideTitle=1&hideProgressBar=1&transparentBackground=1&dynamicHeight=1" loading="lazy" width="100%" height="764" frameborder="0" marginheight="0" marginwidth="0" title="Nudge"></iframe>
+  </div>
+
+  <div class="waitlist-perks">
+    <div class="perk"><div class="perk-dot"></div>Free early access</div>
+    <div class="perk"><div class="perk-dot"></div>Cross-platform</div>
+    <div class="perk"><div class="perk-dot"></div>No credit card</div>
+  </div>
+</section>
+
+<footer>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <img src="nudgeLogo.png" alt="Nudge" style="width:24px;height:24px;border-radius:6px;object-fit:cover;">
+    <span class="footer-wordmark">nudge<span>.</span></span>
+  </div>
+  <div class="footer-copy">© 2026 Nudge. All rights reserved.</div>
+</footer>
+
+<script>
+  // Tally embed loader
+  var d=document,w="https://tally.so/widgets/embed.js",v=function(){"undefined"!=typeof Tally?Tally.loadEmbeds():d.querySelectorAll("iframe[data-tally-src]:not([src])").forEach((function(e){e.src=e.dataset.tallySrc}))};if("undefined"!=typeof Tally)v();else if(d.querySelector('script[src="'+w+'"]')==null){var s=d.createElement("script");s.src=w,s.onload=v,s.onerror=v,d.body.appendChild(s);}
+
+  // Centre today in date strip
+  const strip = document.getElementById("dateStrip");
+  const today = document.getElementById("todayPill");
+  if (strip && today) {
+    strip.scrollLeft = today.offsetLeft - strip.offsetWidth / 2 + today.offsetWidth / 2;
+  }
+</script>
+</body>
+</html>
+
+
